@@ -20,8 +20,11 @@ export default {
       }
     ]
   },
+  transformIgnorePatterns: [
+    'node_modules/(?!(@edu-gen/ui-library)/)'
+  ],
   moduleNameMapper: {
-    '^@edu-gen/ui-library$': '<rootDir>/../ui-library/src/index.ts',
+    '^@edu-gen/ui-library$': '<rootDir>/../ui-library/dist/index.js',
     '^react$': '<rootDir>/node_modules/react',
     '^react-dom$': '<rootDir>/node_modules/react-dom',
     '^react/jsx-runtime$': '<rootDir>/node_modules/react/jsx-runtime',

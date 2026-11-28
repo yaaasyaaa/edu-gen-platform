@@ -1,6 +1,7 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
+
 import { Card, Button } from '@edu-gen/ui-library'
+import { Link } from 'react-router-dom'
 
 export const GeneratePage: React.FC = () => {
   return (
