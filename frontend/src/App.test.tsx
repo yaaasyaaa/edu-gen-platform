@@ -4,32 +4,41 @@ import userEvent from '@testing-library/user-event'
 
 import App from './App'
 
-describe('App Router Skeleton', () => {
-  it('отображает главную страницу и навигацию', () => {
-    render(<App />)
-    
-    // Проверяем новый заголовок главной страницы
-    expect(screen.getByRole('heading', { level: 1, name: /Добро пожаловать в EduGenBot!/i })).toBeInTheDocument()
-    
-    // Проверяем, что есть ссылки навигации
-    expect(screen.getByRole('link', { name: /Вход/i })).toBeInTheDocument()
-    
-    // Проверяем, что кнопка из нашей UI-библиотеки отрендерилась
-    expect(screen.getByRole('button', { name: /Тест библиотеки/i })).toBeInTheDocument()
+describe('App Router and Auth', () => {
+  beforeEach(() => {
+    // Очищаем сессию перед каждым тестом, чтобы начинать с чистого листа
+    localStorage.clear()
   })
 
-  it('переключает страницы при клике на ссылки (Роутинг)', async () => {
+  it('перенаправляет неавторизованного пользователя на страницу входа', () => {
+    render(<App />)
+    // Проверяем, что видим заголовок карточки входа
+    expect(screen.getByRole('heading', { level: 3, name: /Вход для преподавателя/i })).toBeInTheDocument()
+  })
+
+  it('позволяет войти по паролю и переключает страницы', async () => {
     const user = userEvent.setup()
 
     render(<App />)
 
-    // Проверяем, что изначально мы на главной
-    expect(screen.getByText(/Платформа для автоматической генерации/i)).toBeInTheDocument()
+    // Вводим правильный пароль (123) в поле ввода
+    const passwordInput = screen.getByPlaceholderText(/Пароль \(123\)/i)
 
-    // Кликаем на ссылку "Вход"
-    await user.click(screen.getByRole('link', { name: /Вход/i }))
+    await user.type(passwordInput, '123')
 
-    // Проверяем, что открылась страница входа
-    expect(screen.getByRole('heading', { level: 1, name: /Страница входа/i })).toBeInTheDocument()
+    // Кликаем "Войти"
+    await user.click(screen.getByRole('button', { name: /Войти/i }))
+
+    // Проверяем, что после входа открылся Личный кабинет (Дашборд)
+    expect(await screen.findByRole('heading', { level: 1, name: /Личный кабинет/i })).toBeInTheDocument()
+    
+    // Проверяем, что появилась навигация
+    const navLink = screen.getByRole('link', { name: /Генерация/i })
+
+    expect(navLink).toBeInTheDocument()
+
+    // Кликаем на ссылку "Генерация" и проверяем, что открылась нужная страница
+    await user.click(navLink)
+    expect(await screen.findByRole('heading', { level: 1, name: /Конструктор вариантов/i })).toBeInTheDocument()
   })
 })
